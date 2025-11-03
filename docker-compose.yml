@@ -12,12 +12,12 @@ services:
     # docker-compose run --rm pretix-banktool setup
     # docker-compose run --rm pretix-banktool test /config/config.cfg
     # docker-compose run --rm pretix-banktool upload --days 30 /config/config.cfg
-    entrypoint: ["pretix-banktool"]
     command: ["--help"]
 
   # Cron daemon mode - runs scheduled uploads automatically
   pretix-banktool-cron:
     build: .
+    image: pretix-banktool:latest
     container_name: pretix-banktool-cron
     environment:
       # Cron schedule (5 fields: minute hour day month weekday)

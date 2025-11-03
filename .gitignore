@@ -65,5 +65,8 @@ target/
 
 *.cfg
 
+# Docker
+docker-compose.override.yml
+
 # Worktrees
 .worktrees/

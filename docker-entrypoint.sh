@@ -34,6 +34,12 @@ validate_cron_schedule() {
         error "Example: CRON_SCHEDULE='0 2 * * *' for daily at 2 AM"
         exit 1
     fi
+    # Validate that fields contain only valid cron syntax characters
+    if ! echo "$schedule" | grep -qE '^[0-9*/,-]+ +[0-9*/,-]+ +[0-9*/,-]+ +[0-9*/,-]+ +[0-9*/,-]+$'; then
+        error "Invalid CRON_SCHEDULE syntax. Fields must contain only numbers, *, /, , and -"
+        error "Example: CRON_SCHEDULE='0 2 * * *' for daily at 2 AM"
+        exit 1
+    fi
 }
 
 # Function to check if config file exists and warn if not
@@ -41,7 +47,7 @@ check_config_file() {
     if [ ! -f "$CONFIG_FILE" ]; then
         warn "Config file ${CONFIG_FILE} not found."
         warn "Cron will run but uploads will fail until config is available."
-        warn "Run 'docker run -it -v \$(pwd)/config:/config pretix-banktool setup' to create config."
+        warn "Run 'docker run -it -v \"\$(pwd)/config:/config\" pretix-banktool setup' to create config."
     fi
 }
 
@@ -65,7 +71,7 @@ if [ -n "$CRON_SCHEDULE" ]; then
     cat > /etc/cron.d/pretix-banktool << EOF
 # pretix-banktool automated upload schedule
 SHELL=/bin/bash
-PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # Run pretix-banktool upload on schedule
 $CRON_SCHEDULE root pretix-banktool upload --days $UPLOAD_DAYS $CONFIG_FILE >> /proc/1/fd/1 2>> /proc/1/fd/2

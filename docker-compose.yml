@@ -1,0 +1,15 @@
+
+services:
+  pretix-banktool:
+    build: .
+    image: pretix-banktool:latest
+    volumes:
+      # Mount local config directory to persist configuration
+      - ./config:/config
+    # Override entrypoint for interactive setup or specify commands
+    # Examples:
+    # docker-compose run --rm pretix-banktool setup
+    # docker-compose run --rm pretix-banktool test /config/config.cfg
+    # docker-compose run --rm pretix-banktool upload --days 30 /config/config.cfg
+    entrypoint: ["pretix-banktool"]
+    command: ["--help"]

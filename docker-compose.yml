@@ -1,5 +1,6 @@
 
 services:
+  # One-shot mode - run commands manually
   pretix-banktool:
     build: .
     image: pretix-banktool:latest
@@ -13,3 +14,24 @@ services:
     # docker-compose run --rm pretix-banktool upload --days 30 /config/config.cfg
     entrypoint: ["pretix-banktool"]
     command: ["--help"]
+
+  # Cron daemon mode - runs scheduled uploads automatically
+  pretix-banktool-cron:
+    build: .
+    container_name: pretix-banktool-cron
+    environment:
+      # Cron schedule (5 fields: minute hour day month weekday)
+      # Example: "0 2 * * *" = daily at 2 AM
+      - CRON_SCHEDULE=0 2 * * *
+
+      # Path to config file inside container
+      - CONFIG_FILE=/config/config.cfg
+
+      # Number of days of transactions to fetch
+      - UPLOAD_DAYS=1
+
+      # Optional: Set timezone for cron schedule
+      - TZ=Europe/Berlin
+    volumes:
+      - ./config:/config
+    restart: unless-stopped
